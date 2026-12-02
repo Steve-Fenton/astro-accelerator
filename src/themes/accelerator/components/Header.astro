@@ -23,7 +23,7 @@ const { lang, showSearch } = Astro.props satisfies Props;
 const _ = Lang(lang);
 
 const search =
-    accelerator.posts.all().filter(PostFiltering.isSearch).shift() ?? null;
+    accelerator.posts.filtered(PostFiltering.isSearch).shift() ?? null;
 const searchUrl =
     (search && accelerator.urlFormatter.formatAddress(search.url)) ||
     SITE.search.fallbackUrl;

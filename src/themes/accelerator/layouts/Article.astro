@@ -49,7 +49,7 @@ const subtitle = frontmatter.subtitle
 const site_url = SITE.url;
 const site_features = SITE.featureFlags;
 const search =
-    accelerator.posts.all().filter(PostFiltering.isSearch).shift() ?? null;
+    accelerator.posts.filtered(PostFiltering.isSearch).shift() ?? null;
 const searchUrl = search && accelerator.urlFormatter.formatAddress(search.url);
 const isSearchPage =
     accelerator.urlFormatter.formatAddress(Astro.url.pathname) === searchUrl;
