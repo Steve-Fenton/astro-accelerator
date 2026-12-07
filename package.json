@@ -37,7 +37,7 @@
     "dependencies": {
         "@astrojs/markdown-remark": "^7.3.10",
         "@astrojs/mdx": "^8.1.6",
-        "@img/sharp-linux-x64": "^0.35.5",
+        "@img/sharp-linux-x64": "^0.35.6",
         "astro": "^7.4.13",
         "astro-accelerator-utils": "^0.7.0",
         "csv": "^6.6.4",
@@ -46,12 +46,12 @@
         "keyword-extractor": "^0.3.2",
         "optional": "^0.1.4",
         "remark-directive": "^4.0.0",
-        "sharp": "^0.35.5"
+        "sharp": "^0.35.6"
     },
     "devDependencies": {
         "@playwright/test": "^1.65.1",
-        "cspell": "^10.5.2",
-        "glob": "^14.0.6",
+        "cspell": "^10.6.0",
+        "glob": "^15.0.0",
         "linkinator": "^8.1.0",
         "rimraf": "^6.1.4"
     },
