@@ -7,6 +7,7 @@
 
 import fs from 'fs';
 import path from 'path';
+import { getWidths } from './image-variants.mjs';
 
 const workingDirectory = process.cwd();
 
@@ -98,29 +99,9 @@ await recurseFiles('');
 
 for (const file of filesToProcess) {
     const source = path.join(imageDirectory, file.path);
-    const destination = getDestinationFilePathless(file.path, 'x');
-
-    const ext = path.parse(source).ext;
 
     // Delete original file
     fs.unlinkSync(source);
-
-    // Delete the fallback file
-    switch (ext) {
-        case '.png':
-            fs.unlinkSync(destination + '.png');
-            break;
-        case '.jpg':
-        case '.jpeg':
-            fs.unlinkSync(destination + '.jpg');
-            break;
-        case '.webp':
-            fs.unlinkSync(destination + '.webp');
-            break;
-        case '.avif':
-            fs.unlinkSync(destination + '.avif');
-            break;
-    }
 
     const metaFile = source + '.json';
 
@@ -128,12 +109,10 @@ for (const file of filesToProcess) {
     fs.unlinkSync(metaFile);
 
     // Delete resized images
-    for (const key in size) {
-        const resizeDestination = getDestinationFilePathless(
-            file.path,
-            size[key]
-        );
+    // (widths larger than the original image are never generated)
+    for (const width of getWidths(size)) {
+        const resizeDestination = getDestinationFilePathless(file.path, width);
 
-        fs.unlinkSync(resizeDestination + '.avif');
+        fs.rmSync(resizeDestination + '.avif', { force: true });
     }
 }

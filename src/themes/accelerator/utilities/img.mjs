@@ -8,11 +8,8 @@
 import fs from 'fs';
 import path from 'path';
 import sharp from 'sharp';
+import { getVariants } from './image-variants.mjs';
 
-// Used for non-avif formats
-const quality = 70;
-
-// For avif
 const avifOptions = {
     quality: 50,
     effort: 4,
@@ -37,8 +34,9 @@ const imageDirectory = path.join(workingDirectory, imagePath);
 
 const filesToProcess = [];
 
+/** Output path of a variant, without its extension */
 function getDestinationFilePathless(source, s) {
-    let destination = path.join(
+    const destination = path.join(
         workingDirectory,
         outputPath,
         s.toString(),
@@ -48,10 +46,25 @@ function getDestinationFilePathless(source, s) {
     return path.join(parsed.dir, parsed.name);
 }
 
-async function createDestinationFolder(destinationFile) {
-    const file = path.parse(destinationFile + '.txt');
+function needsProcessing(sourcePath, metaPath) {
+    if (!fs.existsSync(metaPath)) {
+        return true;
+    }
 
-    await fs.promises.mkdir(file.dir, { recursive: true });
+    const jsonData = JSON.parse(fs.readFileSync(metaPath, 'utf8'));
+    const date90DaysAgo = new Date(Date.now() - 90 * 24 * 60 * 60 * 1000);
+
+    if (!jsonData.updated || new Date(jsonData.updated) < date90DaysAgo) {
+        return true;
+    }
+
+    // Re-process when the configured widths change and a variant is missing
+    return getVariants(size, jsonData.width).some(
+        (variant) =>
+            !fs.existsSync(
+                getDestinationFilePathless(sourcePath, variant.folder) + '.avif'
+            )
+    );
 }
 
 async function recurseFiles(directory) {
@@ -61,95 +74,49 @@ async function recurseFiles(directory) {
 
     for (const file of f) {
         if (file.isDirectory()) {
-            const nextDirectory = path.join(directory, file.name);
-            await recurseFiles(nextDirectory);
-        } else {
-            const ext = path.parse(file.name).ext.toLowerCase();
+            await recurseFiles(path.join(directory, file.name));
+            continue;
+        }
 
-            if (supportedImageExtensions.includes(ext)) {
-                const sourcePath = path.join(directory, file.name);
+        const ext = path.parse(file.name).ext.toLowerCase();
 
-                const avif = sourcePath.replace(
-                    /\.(jpg|jpeg|png|webp)$/i,
-                    '.avif'
-                );
-                const info = {
-                    path: sourcePath,
-                    avif: avif,
-                };
+        if (!supportedImageExtensions.includes(ext)) {
+            continue;
+        }
 
-                const fullDestination = path.join(
-                    workingDirectory,
-                    outputPath,
-                    'x',
-                    info.path
-                );
+        const sourcePath = path.join(directory, file.name);
+        const metaPath = path.join(imageDirectory, sourcePath + '.json');
 
-                // Only processes images where there is no json metadata file
-                const metaPath = path.join(
-                    workingDirectory,
-                    imagePath,
-                    sourcePath + '.json'
-                );
-
-                if (!fs.existsSync(metaPath)) {
-                    console.log('Processing:', metaPath);
-                    filesToProcess.push(info);
-                } else {
-                    const data = fs.readFileSync(metaPath, 'utf8');
-                    const jsonData = JSON.parse(data);
-                    const date90DaysAgo = new Date(
-                        Date.now() - 90 * 24 * 60 * 60 * 1000
-                    );
-
-                    if (
-                        !jsonData.updated ||
-                        new Date(jsonData.updated) < date90DaysAgo
-                    ) {
-                        console.log('Processing:', metaPath);
-                        filesToProcess.push(info);
-                    }
-                }
-            }
+        if (needsProcessing(sourcePath, metaPath)) {
+            console.log('Processing:', metaPath);
+            filesToProcess.push(sourcePath);
         }
     }
 }
 
 await recurseFiles('');
 
-for (const file of filesToProcess) {
-    const source = path.join(imageDirectory, file.path);
-    const destination = getDestinationFilePathless(file.path, 'x');
-    await createDestinationFolder(destination);
-
-    const ext = path.parse(source).ext;
-
-    switch (ext) {
-        case '.png':
-            sharp(source)
-                .png()
-                .toFile(destination + '.png');
-            break;
-        case '.jpg':
-        case '.jpeg':
-            sharp(source)
-                .jpeg({ mozjpeg: true })
-                .toFile(destination + '.jpg');
-            break;
-        case '.webp':
-            sharp(source)
-                .webp({ quality: quality })
-                .toFile(destination + '.webp');
-            break;
-        case '.avif':
-            sharp(source)
-                .avif(avifOptions)
-                .toFile(destination + '.avif');
-            break;
-    }
-
+for (const filePath of filesToProcess) {
+    const source = path.join(imageDirectory, filePath);
     const info = await sharp(source).metadata();
 
+    // Create resized AVIF images (never upscaled, no duplicate widths)
+    for (const variant of getVariants(size, info.width)) {
+        const resizeDestination = getDestinationFilePathless(
+            filePath,
+            variant.folder
+        );
+        await fs.promises.mkdir(path.dirname(resizeDestination), {
+            recursive: true,
+        });
+
+        await sharp(source)
+            .resize(variant.width, null, { withoutEnlargement: true })
+            .avif(avifOptions)
+            .toFile(resizeDestination + '.avif');
+    }
+
+    // Written last, so an interrupted run is picked up again next time
     const metadata = {
         width: info.width,
         height: info.height,
@@ -157,30 +124,5 @@ for (const file of filesToProcess) {
         updated: new Date().toISOString(),
     };
 
-    const metaFile = source + '.json';
-    await fs.promises.writeFile(metaFile, JSON.stringify(metadata));
-
-    // Create resized images
-    for (const key in size) {
-        const resizeDestination = getDestinationFilePathless(
-            file.path,
-            size[key]
-        );
-        await createDestinationFolder(resizeDestination);
-
-        const metadata = await sharp(source).metadata();
-
-        if (metadata.width > size[key]) {
-            // Only resize if the image is larger than the target size
-            sharp(source)
-                .resize(size[key], null)
-                .avif(avifOptions)
-                .toFile(resizeDestination + '.avif');
-        } else {
-            // Don't resize as it's smaller than target size
-            sharp(source)
-                .avif(avifOptions)
-                .toFile(resizeDestination + '.avif');
-        }
-    }
+    await fs.promises.writeFile(source + '.json', JSON.stringify(metadata));
 }

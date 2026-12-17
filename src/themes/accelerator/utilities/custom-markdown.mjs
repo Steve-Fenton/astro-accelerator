@@ -8,6 +8,7 @@
 import { SITE } from '/src/config';
 import { size } from '/src/data/image-size.mjs';
 import { supportedImageExtensions } from '/src/data/images.mjs';
+import { getVariants } from './image-variants.mjs';
 import { h } from 'hastscript';
 import { visit } from 'unist-util-visit';
 import { fromSelector } from 'hast-util-from-selector';
@@ -47,60 +48,45 @@ export function getDestination(uri, s) {
     return uri.replace(fromRegEx, replacement);
 }
 
+/**
+ * Builds the src, srcset, and sizes for a responsive image.
+ * The sizes value is prefixed with "auto", which browsers use for lazy-loaded
+ * images (measuring the real layout width). For eager images, and browsers
+ * without support, the explicit sizes value is used instead.
+ */
 export function getImageInfo(src, className, sizes) {
     const info = {};
     const ext = path.parse(src).ext.toLowerCase();
-    info.class = (className ?? '' + ' resp-img').trim();
+    info.class = [className, 'resp-img'].filter(Boolean).join(' ');
     info.metadata = null;
+    info.src = src;
+    info.srcset = null;
+    info.sizes = null;
 
-    if (!supportedImageExtensions.includes(ext)) {
-        info.src = src;
-        info.srcset = null;
-        info.sizes = null;
+    // Only images in the source folder have generated variants
+    const fromRegEx = new RegExp('^' + SITE.subfolder + '/img/');
+    if (!supportedImageExtensions.includes(ext) || !fromRegEx.test(src)) {
         return info;
     }
 
-    let uri = src;
-    uri = uri.replace(/\.(jpg|jpeg|png|webp)$/i, '.avif');
-
-    const imgFallback = getDestination(src, 'x');
-
-    const imgSmall = getDestination(uri, size.small);
-    const imgMedium = getDestination(uri, size.medium);
-    const imgLarge = getDestination(uri, size.large);
-
-    let nativeSize = size.large;
-
     try {
-        let metaAddress = path.join(workingDirectory, 'public', src + '.json');
+        const metaAddress = path.join(workingDirectory, 'public', src + '.json');
 
         if (fs.existsSync(metaAddress)) {
             info.metadata = JSON.parse(fs.readFileSync(metaAddress));
-            nativeSize = info.metadata.width;
         }
     } catch (e) {
         console.warn(e);
     }
 
-    info.src = imgFallback;
-    // use info.metadata to limit the {}w size to the image size if it's smaller
-    let srcset = `${imgSmall} ${Math.min(size.small, nativeSize)}w`;
+    const avif = src.replace(/\.(jpg|jpeg|png|webp)$/i, '.avif');
+    const variants = getVariants(size, info.metadata?.width);
 
-    if (nativeSize >= size.small) {
-        srcset += `, ${imgMedium} ${Math.min(size.medium, nativeSize)}w`;
-
-        if (nativeSize >= size.medium) {
-            srcset += `, ${imgLarge} ${Math.min(size.large, nativeSize)}w`;
-        }
-    }
-
-    info.srcset = srcset;
-    info.sizes = sizes;
-
-    if ([imgSmall, imgMedium, imgLarge].includes(src)) {
-        info.srcset = null;
-        info.sizes = null;
-    }
+    info.srcset = variants
+        .map((v) => `${getDestination(avif, v.folder)} ${v.width}w`)
+        .join(', ');
+    info.src = getDestination(avif, variants[variants.length - 1].folder);
+    info.sizes = sizes ? `auto, ${sizes}` : null;
 
     return info;
 }
@@ -118,6 +104,13 @@ export function attributeMarkdown() {
             ) {
                 const data = node.data || (node.data = {});
                 const hast = h(node.name, node.attributes);
+
+                if (hast.tagName === 'img' && hast.properties.src) {
+                    // Lazy by default, which also enables sizes="auto"
+                    // Use loading="eager" for images near the top of the page
+                    hast.properties.loading ??= 'lazy';
+                    hast.properties.decoding ??= 'async';
+                }
 
                 if (hast.properties.src) {
                     // Process the image
