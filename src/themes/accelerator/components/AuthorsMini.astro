@@ -31,7 +31,7 @@ const dateToShow =
 
 // Get image info
 const authorImage = authorList?.image?.src
-    ? getImageInfo(authorList.image.src, "author-image", SITE.images.authorSize)
+    ? getImageInfo(authorList.image.src, "author-image", "smallest")
     : null;
 
 const canonical = frontmatter.meta?.find(
@@ -53,8 +53,6 @@ stats.stop();
             <div class="author-info">
                 {authorImage && (
                     <img
-                        srcset={authorImage.srcset}
-                        sizes={authorImage.sizes}
                         src={authorImage.src}
                         alt={authorList?.image?.alt}
                         class={authorImage.class}

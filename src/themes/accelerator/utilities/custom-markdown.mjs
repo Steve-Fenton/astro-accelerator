@@ -49,19 +49,20 @@ export function getDestination(uri, s) {
 }
 
 /**
- * Builds the src, srcset, and sizes for a responsive image.
- * The sizes value is prefixed with "auto", which browsers use for lazy-loaded
- * images (measuring the real layout width). For eager images, and browsers
- * without support, the explicit sizes value is used instead.
+ * Resolves an image to one of its generated AVIF variants.
+ * Use 'smallest' for list thumbnails and 'largest' (the default) everywhere else.
+ * The smallest and largest widths come from src/data/image-size.mjs.
+ *
+ * @param {string} src - the image address, for example /img/example.png
+ * @param {string} [className]
+ * @param {'smallest' | 'largest'} [use]
  */
-export function getImageInfo(src, className, sizes) {
+export function getImageInfo(src, className, use = 'largest') {
     const info = {};
     const ext = path.parse(src).ext.toLowerCase();
     info.class = [className, 'resp-img'].filter(Boolean).join(' ');
     info.metadata = null;
     info.src = src;
-    info.srcset = null;
-    info.sizes = null;
 
     // Only images in the source folder have generated variants
     const fromRegEx = new RegExp('^' + SITE.subfolder + '/img/');
@@ -81,12 +82,10 @@ export function getImageInfo(src, className, sizes) {
 
     const avif = src.replace(/\.(jpg|jpeg|png|webp)$/i, '.avif');
     const variants = getVariants(size, info.metadata?.width);
+    const variant =
+        use === 'smallest' ? variants[0] : variants[variants.length - 1];
 
-    info.srcset = variants
-        .map((v) => `${getDestination(avif, v.folder)} ${v.width}w`)
-        .join(', ');
-    info.src = getDestination(avif, variants[variants.length - 1].folder);
-    info.sizes = sizes ? `auto, ${sizes}` : null;
+    info.src = getDestination(avif, variant.folder);
 
     return info;
 }
@@ -106,7 +105,7 @@ export function attributeMarkdown() {
                 const hast = h(node.name, node.attributes);
 
                 if (hast.tagName === 'img' && hast.properties.src) {
-                    // Lazy by default, which also enables sizes="auto"
+                    // Lazy by default
                     // Use loading="eager" for images near the top of the page
                     hast.properties.loading ??= 'lazy';
                     hast.properties.decoding ??= 'async';
@@ -116,13 +115,10 @@ export function attributeMarkdown() {
                     // Process the image
                     const info = getImageInfo(
                         hast.properties.src,
-                        hast.properties.class,
-                        SITE.images.contentSize
+                        hast.properties.class
                     );
 
                     hast.properties.src = info.src;
-                    hast.properties.srcset = info.srcset;
-                    hast.properties.sizes = info.sizes;
                     hast.properties.class = info.class;
 
                     if (info.metadata) {

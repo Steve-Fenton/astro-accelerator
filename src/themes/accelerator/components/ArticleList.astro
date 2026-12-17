@@ -24,8 +24,6 @@ const { lang, posts } = Astro.props satisfies Props;
 // Logic
 type ImageInfo = {
   src: string;
-  srcset: string;
-  sizes: string;
   class: string;
   metadata: {
     width: number;
@@ -49,7 +47,7 @@ for (let p of posts.filter(PostFiltering.isListable)) {
     title: await accelerator.markdown.getTextFrom(p.frontmatter?.title),
     frontmatter: p.frontmatter,
     img: p.frontmatter.bannerImage?.src
-      ? getImageInfo(p.frontmatter.bannerImage.src, "", SITE.images.listerSize)
+      ? getImageInfo(p.frontmatter.bannerImage.src, "", "smallest")
       : null,
     imageAlt: p.frontmatter.bannerImage?.alt ?? "",
   };
@@ -77,8 +75,6 @@ stats.stop();
           <div class="list-item-image">
             {post.img && (
               <img
-                srcset={post.img.srcset}
-                sizes={post.img.sizes}
                 src={post.img.src}
                 alt={post.imageAlt}
                 class={post.img.class}

@@ -51,7 +51,7 @@ const articles = relatedPosts.map(p => {
     url: p.url,
     frontmatter: p.frontmatter,
     img: p.frontmatter.bannerImage
-      ? getImageInfo(p.frontmatter.bannerImage.src, '', SITE.images.listerSize)
+      ? getImageInfo(p.frontmatter.bannerImage.src, '', 'smallest')
       : null
   };
 });
@@ -66,8 +66,6 @@ stats.stop();
       <div class="list-item-image">
       {post.img && (
         <img
-          srcset={ post.img.srcset }
-          sizes={ post.img.sizes }
           src={ post.img.src }
           alt={ post.frontmatter.bannerImage.alt }
           class={ post.img.class }

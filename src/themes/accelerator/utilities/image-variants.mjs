@@ -6,18 +6,20 @@
  */
 
 /**
- * Returns the configured widths, de-duplicated and sorted smallest first.
+ * Returns the widths in use: the smallest configured width (list thumbnails)
+ * and the largest (everywhere else). Any other configured widths are ignored.
  * @param {Record<string, number>} size
  * @returns {number[]}
  */
 export function getWidths(size) {
-    return [...new Set(Object.values(size))].sort((a, b) => a - b);
+    const all = Object.values(size);
+    return [...new Set([Math.min(...all), Math.max(...all)])];
 }
 
 /**
  * Returns the variants that exist for an image of the given native width.
  * Images are never upscaled, and a width is skipped when it would produce the
- * same image as a smaller width (so no duplicate files or srcset descriptors).
+ * same image as a smaller width (so no duplicate files).
  *
  * @param {Record<string, number>} size
  * @param {number} [nativeWidth] - unknown widths produce every variant

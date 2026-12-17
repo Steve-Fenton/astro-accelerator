@@ -107,7 +107,7 @@ export async function getStaticPaths({ paginate }: any) {
 
 // Get image info
 const authorImage = author.frontmatter.bannerImage?.src 
-  ? getImageInfo(author.frontmatter.bannerImage.src, 'author-image', SITE.images.authorSize)
+  ? getImageInfo(author.frontmatter.bannerImage.src, 'author-image')
   : null;
 
 // Page Links
@@ -130,8 +130,6 @@ stats.stop();
   <div class="author-page">
     {authorImage && 
       <img
-        srcset={ authorImage.srcset }
-        sizes={ authorImage.sizes }
         src={ authorImage.src }
         alt={ author.frontmatter.bannerImage?.alt }
         class={ authorImage.class }

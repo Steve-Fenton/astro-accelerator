@@ -2,9 +2,9 @@
 
 /**
  * Widths (in pixels) of the AVIF variants generated for each image.
- * With sizes="auto" the browser picks the best fit from the real layout width,
- * so a short ladder is enough: 500 covers listers and 1x mobile, 1000 covers
- * the content column and 2x/3x screens.
+ * The smallest width is used for list thumbnails, the largest everywhere else.
+ * Only the smallest and largest are generated; other entries are ignored.
+ * Images are never enlarged.
  */
 export const size = {
     small: 500,

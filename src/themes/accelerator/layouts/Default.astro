@@ -35,7 +35,7 @@ const textDirection = frontmatter.dir ?? SITE.default.dir;
 
 // Logic
 const metaImage = frontmatter.bannerImage
-    ? getImageInfo(frontmatter.bannerImage.src, '', SITE.images.contentSize)
+    ? getImageInfo(frontmatter.bannerImage.src, '')
     : null;
 
 const title = await accelerator.markdown.getInlineHtmlFrom(

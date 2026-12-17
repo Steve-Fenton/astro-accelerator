@@ -23,7 +23,7 @@ const articleFlags = ([] as string[]).concat(
 );
 
 const img = frontmatter.bannerImage?.src
-        ? getImageInfo(frontmatter.bannerImage.src, 'article-banner-image', SITE.images.contentSize)
+        ? getImageInfo(frontmatter.bannerImage.src, 'article-banner-image')
         : null;
 const imageAlt = frontmatter.bannerImage?.alt ?? '';
 
@@ -34,8 +34,6 @@ stats.stop();
     img && (
         <div class="article-banner">
             <img
-                srcset={img.srcset}
-                sizes={img.sizes}
                 src={img.src}
                 alt={imageAlt}
                 class={img.class}

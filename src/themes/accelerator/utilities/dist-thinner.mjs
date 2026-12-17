@@ -7,7 +7,6 @@
 
 import fs from 'fs';
 import path from 'path';
-import { getWidths } from './image-variants.mjs';
 
 const workingDirectory = process.cwd();
 
@@ -109,8 +108,8 @@ for (const file of filesToProcess) {
     fs.unlinkSync(metaFile);
 
     // Delete resized images
-    // (widths larger than the original image are never generated)
-    for (const width of getWidths(size)) {
+    // (any width may be missing, for example when the original is smaller)
+    for (const width of new Set(Object.values(size))) {
         const resizeDestination = getDestinationFilePathless(file.path, width);
 
         fs.rmSync(resizeDestination + '.avif', { force: true });

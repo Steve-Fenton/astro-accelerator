@@ -145,8 +145,6 @@ This creates the following HTML (or similar):
     alt="Book cover"
     loading="lazy"
     decoding="async"
-    srcset="/i/500/frankenstein.avif 500w, /i/1000/frankenstein.avif 1000w"
-    sizes="auto, (min-width: 1280px) 668px, (min-width: 880px) calc(72.11vw - 241px), calc(100vw - 64px)"
     width="1200"
     height="1838"
     class="resp-img"

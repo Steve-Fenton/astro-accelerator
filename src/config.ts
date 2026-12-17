@@ -47,13 +47,6 @@ const SITE: Site = {
         details: ['tabs'],
         search: ['headings'],
     },
-    images: {
-        // Generated using https://ausi.github.io/respimagelint/
-        contentSize: '(min-width: 1280px) 668px, (min-width: 880px) calc(72.11vw - 241px), calc(100vw - 64px)',
-        listerSize:
-            '(min-width: 1300px) 350px, (min-width: 880px) calc(34.25vw - 88px), (min-width: 700px) 50vw, calc(100vw - 32px)',
-        authorSize: '50px',
-    },
 };
 
 // Default image for OG: Tags

@@ -26,7 +26,7 @@ const authorList = accelerator.authors.forPost(frontmatter);
 
 // Get image info
 const authorImage = authorList?.image?.src
-  ? getImageInfo(authorList.image.src, 'author-image', SITE.images.authorSize)
+  ? getImageInfo(authorList.image.src, 'author-image', 'smallest')
   : null;
 
 const canonical = frontmatter.meta?.find(
@@ -45,8 +45,6 @@ stats.stop();
 <div class="post-meta">
   {authorImage &&
   <img
-    srcset={ authorImage.srcset }
-    sizes={ authorImage.sizes }
     src={ authorImage.src }
     alt={ authorList?.image?.alt }
     class={ authorImage.class }

@@ -5,5 +5,5 @@ export const imagePaths = {
     dest: 'i',
 };
 
-/** Image formats that can be resized and served via srcset */
+/** Image formats that are converted to resized AVIF versions */
 export const supportedImageExtensions = ['.jpg', '.jpeg', '.png', '.webp', '.avif'];
