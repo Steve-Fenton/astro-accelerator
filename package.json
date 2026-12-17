@@ -1,5 +1,5 @@
 {
-    "version": "7.4.2",
+    "version": "7.4.3",
     "author": "Steve Fenton",
     "name": "astro-accelerator",
     "description": "A super-lightweight, accessible, SEO-friendly starter project for Astro",
@@ -39,11 +39,11 @@
         "@astrojs/mdx": "^8.1.6",
         "@img/sharp-linux-x64": "^0.35.6",
         "astro": "^7.4.14",
-        "astro-accelerator-utils": "^0.7.1",
+        "astro-accelerator-utils": "^0.7.2",
         "csv": "^6.6.4",
         "hast-util-from-selector": "^3.0.1",
         "html-to-text": "^10.0.1",
-        "keyword-extractor": "^0.3.2",
+        "keyword-extractor": "^0.3.4",
         "optional": "^0.1.4",
         "remark-directive": "^4.0.0",
         "sharp": "^0.35.6"
@@ -51,7 +51,7 @@
     "devDependencies": {
         "@playwright/test": "^1.65.2",
         "cspell": "^10.7.0",
-        "glob": "^15.0.2",
+        "glob": "^15.0.3",
         "linkinator": "^8.1.0",
         "rimraf": "^6.1.4"
     },

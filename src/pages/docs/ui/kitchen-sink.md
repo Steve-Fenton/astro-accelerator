@@ -141,16 +141,14 @@ This creates the following HTML (or similar):
 
 ```html
 <img
-    src="/i/x/frankenstein.png"
+    src="/i/1000/frankenstein.avif"
     alt="Book cover"
     loading="lazy"
-    srcset="
-        /i/400/frankenstein.avif  400w,
-        /i/700/frankenstein.avif  700w,
-        /i/1000/frankenstein.avif,
-        1000w
-    "
-    sizes="(max-width: 860px) 100vw, 66vw"
+    decoding="async"
+    srcset="/i/500/frankenstein.avif 500w, /i/1000/frankenstein.avif 1000w"
+    sizes="auto, (min-width: 1280px) 668px, (min-width: 880px) calc(72.11vw - 241px), calc(100vw - 64px)"
+    width="1200"
+    height="1838"
     class="resp-img"
 />
 ```
