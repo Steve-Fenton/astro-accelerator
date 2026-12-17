@@ -2,6 +2,7 @@
 title: Frontmatter
 navOrder: 210
 pubDate: 2026-04-26
+modDate: 2026-12-17
 keywords: astro accelerator,front matter,frontmatter
 description: An overview of frontmatter in Astro Accelerator.
 ---
@@ -80,7 +81,7 @@ summary: >-
 Date. YYYY-MM-DD. The date the content was last changed. This is used to indicate updates via the sitemap and to broadcast a change has been made.
 
 ```yaml
-modDate: 2022-10-01
+modDate: 2026-12-17
 ```
 
 ### categories
@@ -191,7 +192,14 @@ navOrder: 1000
 
 ### bannerImage
 
-An image to use in open graph banners, which are used when your page is shared on social networks and other platforms.
+The main image for the page. It's used:
+
+- As the banner at the top of an article (large version)
+- As the thumbnail in article lists and related articles (small version)
+- As the profile picture on author pages, and next to articles they wrote
+- In open graph tags, used when your page is shared on social networks and other platforms (source image)
+
+Use the source image in `/public/img/`, and the optimized versions are chosen for you. See [image automation](/docs/content/images/) for details.
 
 ```yaml
 bannerImage:

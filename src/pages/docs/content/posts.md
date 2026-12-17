@@ -2,6 +2,7 @@
 title: Posts & articles
 navOrder: 350
 pubDate: 2026-04-26
+modDate: 2026-12-17
 keywords: astro accelerator,articles,posts,list
 description: How articles and authors work in Astro Accelerator.
 bannerImage:
@@ -29,6 +30,7 @@ navOrder: 100000
 navSearch: false
 navSitemap: false
 pubDate:  2022-09-17
+modDate: 2026-12-17
 redirect: /articles/1/
 ---
 
@@ -44,7 +46,12 @@ Author profiles are just normal pages, with the author layout and a unique id. Y
 layout: src/layouts/Author.astro
 id: steve-fenton
 title: Steve Fenton
+bannerImage:
+    src: /img/authors/steve-fenton.png
+    alt: Steve Fenton
 ```
+
+The author's `bannerImage` is shown on their profile page and as a small image next to their articles. Use the source image in `/public/img/` so the right size is chosen for each.
 
 You can link multiple authors to an article using the article's frontmatter.
 
