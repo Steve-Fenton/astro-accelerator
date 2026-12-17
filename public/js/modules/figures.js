@@ -34,10 +34,11 @@ unicode: "fb79"
 
 /**
  * Enables opening image in new tab
+ * Opens the original source image when available, rather than the resized version
  */
 function enhanceFigures() {
     qsa(`figure > p > img, [data-image] > .image__img`).forEach(node => {
-        const src = node.src;
+        const src = node.dataset.original || node.src;
 
         const magnify = document.createElement('button');
 

@@ -113,10 +113,13 @@ export function attributeMarkdown() {
 
                 if (hast.properties.src) {
                     // Process the image
-                    const info = getImageInfo(
-                        hast.properties.src,
-                        hast.properties.class
-                    );
+                    const original = hast.properties.src;
+                    const info = getImageInfo(original, hast.properties.class);
+
+                    // Keep the source image address (used to enlarge figures)
+                    if (hast.tagName === 'img' && info.src !== original) {
+                        hast.properties.dataOriginal = original;
+                    }
 
                     hast.properties.src = info.src;
                     hast.properties.class = info.class;

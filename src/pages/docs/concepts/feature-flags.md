@@ -39,7 +39,7 @@ When you remove a feature, the associated JavaScript file is not loaded.
 
 ## Figures
 
-- 'enlarge': adds an "enlarge" icon to images in figures, which opens the image in a new tab so users can pinch/zoom. The image opened is the one shown on the page (the large version, see [image automation](/docs/content/images/))
+- 'enlarge': adds an "enlarge" icon to images in figures, which opens the original source image from `/public/img/` in a new tab so users can pinch/zoom at full resolution (see [image automation](/docs/content/images/))
 
 ## Headers
 
